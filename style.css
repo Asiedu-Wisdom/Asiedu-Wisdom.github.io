@@ -75,3 +75,10 @@ code { background: #222733; padding: 1px 6px; border-radius: 4px; font-size: .9e
 .muted { color: var(--muted) !important; }
 .links a.primary { color: #111; background: var(--accent); padding: 6px 14px; border-radius: 999px; }
 @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 14px; }
+pre code { background: none; padding: 0; font-size: .9rem; color: var(--text); }
+.case h3 { margin-top: 20px; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.steps figure { margin: 0; }
+.steps img { aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
+.case li a, .case p a { color: var(--accent); text-decoration: underline; }

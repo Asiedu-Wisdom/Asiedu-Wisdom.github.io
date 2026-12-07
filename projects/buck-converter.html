@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12 V to 5 V, 3 A Buck Converter (TPS54331) · Wisdom Asiedu</title>
+  <meta name="description" content="A step-down DC-DC converter designed in KiCad, simulated in TINA-TI, CNC-milled and tested: 12 V in, 5.16 V out, up to 3 A." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a href="../index.html" class="brand">Wisdom Asiedu</a>
+    <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+  </header>
+
+  <main class="case">
+    <a class="back" href="../index.html#projects">← All projects</a>
+    <p class="eyebrow">Power electronics · PCB design</p>
+    <h1>DC-DC Buck Converter: 12 V to 5 V, 3 A</h1>
+    <p class="lede">A step-down converter based on the TI TPS54331, taken all the way from calculations and simulation to a KiCad layout, a CNC-milled board and bench tests. Built for the Power Electronics course at JUNIA ISEN, Lille.</p>
+    <ul class="tags">
+      <li>TPS54331</li><li>KiCad 7</li><li>TINA-TI</li><li>Current-mode PWM</li><li>CNC milling</li><li>SMD soldering</li>
+    </ul>
+
+    <figure><img src="../assets/buck/3d-render.jpg" alt="KiCad 3D render of the buck converter board, with input and output connectors, the TPS54331, and the large 6.8 µH inductor" /><figcaption>KiCad 3D render of the finished board</figcaption></figure>
+
+    <section>
+      <h2>Specifications</h2>
+      <div class="stats">
+        <div><span class="num">12 V → 5.16 V</span><span class="lbl">input → measured output<br>(5 V target)</span></div>
+        <div><span class="num">3 A</span><span class="lbl">max output current<br>tested 0.5–3 A</span></div>
+        <div><span class="num">570 kHz</span><span class="lbl">switching frequency</span></div>
+        <div><span class="num">43%</span><span class="lbl">measured duty cycle<br>(41.7% theoretical)</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Parameter</th><th>Value</th></tr>
+          <tr><td>Input voltage</td><td>12 V</td></tr>
+          <tr><td>Output voltage</td><td>5 V (measured 5.16 V)</td></tr>
+          <tr><td>Max output current</td><td>3 A</td></tr>
+          <tr><td>Switching frequency</td><td>570 kHz</td></tr>
+          <tr><td>Controller IC</td><td>TI TPS54331DR (SOIC-8)</td></tr>
+          <tr><td>Control topology</td><td>Current-mode PWM</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Design calculations</h2>
+      <h3>Duty cycle</h3>
+      <pre><code>D = Vout / Vin = 5 / 12 = 0.417 (41.7%)</code></pre>
+      <h3>Inductor</h3>
+      <p>Ripple current target: 30% of the maximum output current, ΔiL = 0.3 × 3 A = 0.9 A.</p>
+      <pre><code>L = (Vin − Vout) × D / (ΔiL × fsw)
+  = (12 − 5) × 0.417 / (0.9 × 570 000)
+  ≈ 5.7 µH  →  selected 6.8 µH</code></pre>
+      <p>Selected part: Würth 744 771 406 8, 6.8 µH, Isat = 5.8 A, RDC = 22 mΩ.</p>
+      <h3>Output capacitor</h3>
+      <pre><code>Cout = ΔiL / (8 × fsw × ΔVout)
+     = 0.9 / (8 × 570 000 × 0.05)
+     ≈ 3.9 µF  →  selected 47 µF</code></pre>
+      <p>47 µF follows the TI reference design, giving margin for load transients.</p>
+      <h3>Feedback divider</h3>
+      <p>With the internal reference Vref = 0.8 V:</p>
+      <pre><code>Vout = Vref × (1 + R5 / R6)
+5.16 = 0.8 × (1 + 18k / 3.3k)</code></pre>
+      <p>R5 = 18 kΩ and R6 = 3.3 kΩ are the nearest lab values to the designed 17 kΩ / 3.24 kΩ, which explains the 5.16 V output.</p>
+    </section>
+
+    <section>
+      <h2>Bill of materials</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Ref</th><th>Component</th><th>Value</th><th>Package</th></tr>
+          <tr><td>U1</td><td>TI TPS54331DR</td><td>—</td><td>SOIC-8</td></tr>
+          <tr><td>L1</td><td>Würth 744 771 406 8</td><td>6.8 µH</td><td>SMD</td></tr>
+          <tr><td>D1</td><td>Schottky diode</td><td>—</td><td>SMA</td></tr>
+          <tr><td>Cin</td><td>Electrolytic capacitor</td><td>47 µF / 25 V</td><td>Through-hole</td></tr>
+          <tr><td>C8, C9</td><td>Electrolytic capacitor</td><td>47 µF / 25 V</td><td>Through-hole</td></tr>
+          <tr><td>R5</td><td>Resistor</td><td>18 kΩ</td><td>0805</td></tr>
+          <tr><td>R6</td><td>Resistor</td><td>3.3 kΩ</td><td>0805</td></tr>
+          <tr><td>R3</td><td>Resistor</td><td>10 kΩ</td><td>0805</td></tr>
+          <tr><td>C6, C7</td><td>Capacitor</td><td>100 nF</td><td>0805</td></tr>
+          <tr><td>C1</td><td>Capacitor (BOOT)</td><td>100 nF</td><td>0805</td></tr>
+          <tr><td>Css</td><td>Capacitor (soft-start)</td><td>100 nF</td><td>0805</td></tr>
+          <tr><td>J1, J2</td><td>Pin connector</td><td>—</td><td>SMD</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>PCB design notes</h2>
+      <ul class="list">
+        <li><strong>2-layer SMD board</strong> designed in KiCad 7 and fabricated by CNC milling at the ISEN Fablab.</li>
+        <li><strong>No soldermask and no plated through-holes</strong>, a Fablab constraint the layout had to respect.</li>
+        <li><strong>Trace widths:</strong> 0.8 mm for power, 0.5 mm for signals.</li>
+        <li><strong>Input capacitor placed close to the VIN pin</strong> to suppress switching noise.</li>
+        <li><strong>GND copper pour on the bottom layer</strong> for a low-impedance return path.</li>
+        <li><strong>Through-hole electrolytics on SMD pads:</strong> leads bent 90° and soldered flat, since the board has no plated holes.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Test results</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Measurement</th><th>Target</th><th>Actual</th></tr>
+          <tr><td>Output voltage</td><td>5.00 V</td><td>5.16 V ✅</td></tr>
+          <tr><td>Output current range</td><td>0.5 A – 3 A</td><td>0.5 A – 3 A ✅</td></tr>
+          <tr><td>Duty cycle</td><td>41.7%</td><td>43% ✅</td></tr>
+          <tr><td>Output ripple</td><td>≤ 50 mV</td><td>Within spec ✅</td></tr>
+          <tr><td>Load regulation</td><td>Stable</td><td>Stable across full range ✅</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="gallery-section">
+      <h2>From schematic to working board</h2>
+      <div class="steps" id="gallery"></div>
+    </section>
+
+    <section>
+      <h2>Tools</h2>
+      <ul class="list">
+        <li><strong>KiCad 7:</strong> schematic capture and PCB layout</li>
+        <li><strong>TINA-TI:</strong> circuit simulation</li>
+        <li><strong>ISEN Fablab:</strong> PCB fabrication by CNC milling</li>
+        <li>TI TPS54331DR datasheet and EVM reference design, Würth Elektronik inductor datasheet</li>
+      </ul>
+    </section>
+
+    <a class="back" href="../index.html#projects">← All projects</a>
+  </main>
+
+  <footer><p>© <span id="year"></span> Wisdom Asiedu</p></footer>
+  <script>
+    const STEPS = [
+      { src: "../assets/buck/schematic.png", caption: "Schematic in KiCad" },
+      { src: "../assets/buck/simulation.jpg", caption: "Transient simulation in TINA-TI" },
+      { src: "../assets/buck/pcb-layout.png", caption: "2-layer PCB layout" },
+      { src: "../assets/buck/3d-render.jpg", caption: "3D render" },
+      { src: "../assets/buck/milled-pcb.jpg", caption: "CNC-milled bare board" },
+      { src: "../assets/buck/assembled-board.jpg", caption: "Assembled and under test" },
+    ];
+    const g = document.getElementById("gallery");
+    STEPS.forEach((s, i) => {
+      const f = document.createElement("figure");
+      const a = document.createElement("a"); a.href = s.src; a.target = "_blank"; a.rel = "noopener";
+      const img = document.createElement("img"); img.src = s.src; img.alt = s.caption; img.loading = "lazy";
+      a.append(img);
+      const c = document.createElement("figcaption"); c.textContent = `${i + 1}. ${s.caption}`;
+      f.append(a, c); g.append(f);
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
