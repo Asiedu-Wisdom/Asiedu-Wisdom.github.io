@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar Energy Harvesting &amp; Monitoring System · Wisdom Asiedu</title>
+  <meta name="description" content="A self-powered ESP32 solar system that harvests, stores and manages energy, with a live LCD and Wi-Fi dashboard." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a href="../index.html" class="brand">Wisdom Asiedu</a>
+    <nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav>
+  </header>
+
+  <main class="case">
+    <a class="back" href="../index.html#projects">← All projects</a>
+    <p class="eyebrow">Embedded systems · ESP32</p>
+    <h1>Solar Energy Harvesting &amp; Monitoring System</h1>
+    <p class="lede">A self-powered, small-scale solar system that harvests, stores and manages energy, and reports everything live on an LCD and a Wi-Fi dashboard.</p>
+    <ul class="tags">
+      <li>ESP32</li><li>C++ / Arduino</li><li>INA219</li><li>CN3791 MPPT</li><li>18650 Li-ion</li><li>DS18B20</li><li>I2C</li><li>KiCad</li>
+    </ul>
+
+    <blockquote>How can I maximise the useful energy from a small solar system while protecting the battery and intelligently managing the loads?</blockquote>
+    <p>It's a desk-scale model of the solar-plus-storage systems used where the grid is unreliable, for example homes, shops and clinics in Ghana during load shedding. The architecture is the same at 12 V and hundreds of watts; only the power hardware scales.</p>
+
+    <section>
+      <h2>The problem</h2>
+      <p>A basic solar setup gives no visibility. You don't know how much energy the panel is producing, how much the load is using, or how full the battery really is, until it runs out. This system measures and manages:</p>
+      <ul class="list">
+        <li><strong>Panel output:</strong> voltage, current, power</li>
+        <li><strong>Load consumption:</strong> voltage, current, power</li>
+        <li><strong>Battery state:</strong> voltage, approximate charge %, charging / full / draining</li>
+        <li><strong>Energy totals:</strong> Wh harvested and Wh consumed per day</li>
+        <li><strong>Temperature:</strong> for over-temperature protection</li>
+        <li><strong>Load control:</strong> automatic disconnect when the battery is low or too hot</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Hardware</h2>
+      <figure><img src="../assets/solar/block-diagram.png" alt="Block diagram: solar panel, INA219 input meter, CN3791 MPPT charger, protection board, 18650 cell, INA219 load meter, boost converter, ESP32, LCD, relay and DS18B20" /><figcaption>System architecture</figcaption></figure>
+      <div class="two-col">
+        <div>
+          <h3>Charging path</h3>
+          <p>Panel → INA219 #1 (solar meter) → CN3791 MPPT charger → protection board → 18650 cell</p>
+        </div>
+        <div>
+          <h3>Supply path</h3>
+          <p>Battery rail → INA219 #2 (load meter) → boost converter → ESP32 and the relay-switched load</p>
+        </div>
+      </div>
+      <p>The battery rail is the hub. When the panel produces more than the load uses, the surplus charges the cell; when it produces less, the cell covers the difference. Day/night handover needs no switching logic.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Function</th><th>Component</th></tr>
+          <tr><td>Microcontroller</td><td>ESP32-WROOM-32 DevKit (38-pin), Wi-Fi</td></tr>
+          <tr><td>Solar panel</td><td>6 V, 4.5 W</td></tr>
+          <tr><td>MPPT charge controller</td><td>CN3791 module (single-cell Li-ion, 4.2 V termination)</td></tr>
+          <tr><td>Energy storage</td><td>18650 Li-ion cell, 3.7 V nominal</td></tr>
+          <tr><td>Battery protection</td><td>1S board: over-charge 4.25 V, over-discharge 2.45 V, over-current, short-circuit</td></tr>
+          <tr><td>Electronics supply</td><td>Boost converter 3.7 V → 5 V</td></tr>
+          <tr><td>Current / voltage sensing</td><td>2 × INA219 (I2C, 0x45 and 0x44)</td></tr>
+          <tr><td>Temperature</td><td>DS18B20 (OneWire)</td></tr>
+          <tr><td>Display</td><td>16×2 LCD with I2C backpack (0x27)</td></tr>
+          <tr><td>Load switch</td><td>5 V relay module (MOSFET on the PCB version)</td></tr>
+          <tr><td>Supply decoupling</td><td>1000 µF bulk capacitor at the ESP32 5 V pin</td></tr>
+        </table>
+      </div>
+      <figure><img src="../assets/solar/wiring-diagram.png" alt="Wiring diagram showing both INA219s in series on the positive line, a shared I2C bus on GPIO21/22, DS18B20 on GPIO4, relay on GPIO13 and a common ground" /><figcaption>Wiring: both INA219s sit in series on the positive line, sharing one I2C bus (SDA GPIO21, SCL GPIO22) with the LCD. DS18B20 on GPIO4, load switch on GPIO13, one common ground for every module.</figcaption></figure>
+    </section>
+
+    <section>
+      <h2>Firmware</h2>
+      <p>Written in C++ with the Arduino framework on the ESP32.</p>
+      <ul class="list">
+        <li><strong>Non-blocking design:</strong> <code>millis()</code> timing instead of <code>delay()</code>, so 1 s sampling, the 2.5 s LCD page rotation and the web server all run together.</li>
+        <li><strong>Energy integration:</strong> power × elapsed time accumulated into Wh totals, as in commercial energy meters, reset at midnight using NTP time.</li>
+        <li><strong>Battery net power:</strong> solar power × charger efficiency − load power, which drives the Charging / Full / Draining / Idle status.</li>
+        <li><strong>Smoothing:</strong> exponential moving average on displayed values, while energy totals use raw values so they stay exact.</li>
+        <li><strong>Persistence:</strong> daily totals and mode saved to flash with ESP32 <code>Preferences</code>, so a reboot loses at most 5 minutes of data.</li>
+        <li><strong>Wi-Fi dashboard:</strong> a page served from flash that polls a <code>/data</code> JSON endpoint every 2 s, on any phone or PC on the network.</li>
+        <li><strong>Load management:</strong> auto and manual modes, a low-voltage disconnect (off below 3.50 V, back on above 3.80 V) and an over-temperature cutoff (off above 45 °C, back on below 40 °C). Protection always overrides manual control, and the dashboard shows the reason.</li>
+        <li><strong>Offline operation:</strong> if Wi-Fi fails, the system keeps measuring and displaying on the LCD.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Measured results</h2>
+      <div class="stats">
+        <div><span class="num">≈86%</span><span class="lbl">charger efficiency<br>2.53 W in → 2.18 W into the battery</span></div>
+        <div><span class="num">≈0.5%</span><span class="lbl">INA219 vs. multimeter<br>12.87 V vs 12.93 V</span></div>
+        <div><span class="num">2.2–2.5 W</span><span class="lbl">panel output in direct sun<br>5.3 V, ≈470 mA</span></div>
+        <div><span class="num">&gt;1 h</span><span class="lbl">on battery alone<br>no external supply</span></div>
+      </div>
+      <ul class="list">
+        <li>Charge termination stops at ≈4.2 V (blue "OK" LED), confirmed safe.</li>
+        <li>System consumption (ESP32 + Wi-Fi + LCD) is ≈0.35–0.40 W.</li>
+        <li>Near full charge (~4.1 V) the charger cycles between charging and terminating, because the load hangs directly on the battery and keeps pulling it below the restart threshold. Commercial designs solve this with power-path management.</li>
+      </ul>
+    </section>
+
+    <section id="photos">
+      <h2>Photos</h2>
+      <div class="gallery" id="gallery"></div>
+      <p class="muted" id="photos-empty">Photos of the setup, the LCD and the phone dashboard are coming soon.</p>
+    </section>
+
+    <section>
+      <h2>Engineering challenges and lessons</h2>
+      <p>Debugging was most of the work.</p>
+      <ul class="list">
+        <li><strong>Supply sag under Wi-Fi bursts:</strong> the ESP32 dropped Wi-Fi on the boost converter but not on PC USB. The cause was 300–500 mA peak bursts, not average current. Fixed with a 1000 µF bulk capacitor and lower Wi-Fi transmit power.</li>
+        <li><strong>Protection board latching:</strong> the battery output read ~2 V while the cell read 4 V. The board had tripped on the boost converter's inrush current and needed a charge source to reset.</li>
+        <li><strong>Measurement topology:</strong> INA219 #2 was first assumed to measure battery current, but the charger feeds the battery directly, so it actually measures the load. Re-deriving the energy balance from the circuit fixed the status logic.</li>
+        <li><strong>Ground faults:</strong> a relay that wouldn't switch showed a negative voltage on its input pin, meaning its ground wasn't common with the ESP32's. A pin next to 5 V turned out to be a flash pin (CMD), not ground.</li>
+        <li><strong>Logic-level mismatch:</strong> a 5 V relay module driven from a 3.3 V GPIO switches reliably only when the 5 V rail sags, which is why the PCB uses a logic-level MOSFET.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Next steps <span class="badge">In progress</span></h2>
+      <ul class="list">
+        <li><strong>Custom PCB (KiCad):</strong> a carrier board with a ground plane, labelled screw terminals, a resettable fuse, test points, and a supply jumper so USB and the boost converter can never feed the ESP32 at the same time.</li>
+        <li><strong>MOSFET load switch (IRLZ44N)</strong> replacing the relay: switches cleanly from 3.3 V and removes ~70 mA of coil current.</li>
+        <li><strong>Integrated current sensing (Altium):</strong> INA219 chips and shunts placed directly on the PCB.</li>
+        <li><strong>Firmware:</strong> deep sleep when the battery is low, Wi-Fi auto-reconnect, an async web server, coulomb counting for accurate state of charge, and a modular code structure.</li>
+        <li><strong>Enclosure</strong> with the temperature sensor mounted against the battery.</li>
+      </ul>
+    </section>
+
+    <a class="back" href="../index.html#projects">← All projects</a>
+  </main>
+
+  <footer><p>© <span id="year"></span> Wisdom Asiedu</p></footer>
+  <script>
+    // To add photos: put files in assets/solar/ and list them here.
+    const PHOTOS = [
+      // { src: "../assets/solar/setup.jpg", caption: "Bench setup" },
+    ];
+    const g = document.getElementById("gallery");
+    PHOTOS.forEach((p) => {
+      const f = document.createElement("figure");
+      const i = document.createElement("img");
+      i.src = p.src; i.alt = p.caption || "Project photo"; i.loading = "lazy";
+      const c = document.createElement("figcaption"); c.textContent = p.caption || "";
+      f.append(i, c); g.append(f);
+    });
+    if (PHOTOS.length) document.getElementById("photos-empty").remove();
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

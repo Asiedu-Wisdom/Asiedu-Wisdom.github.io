@@ -18,6 +18,7 @@ const grid = $("grid");
 PROJECTS.forEach((p) => {
   const card = el("article", "card");
   const media = el("div", "media");
+  if (p.imageBg) media.style.background = p.imageBg;
   const shots = p.images && p.images.length ? p.images : p.image ? [{ src: p.image, caption: "" }] : [];
   if (shots.length) {
     const img = el("img");
@@ -56,6 +57,7 @@ PROJECTS.forEach((p) => {
   const body = el("div", "body");
   body.append(el("h3", null, p.title));
   if (p.collaboration) body.append(el("p", "collab", p.collaboration));
+  if (p.status) body.append(el("p", "collab", p.status));
   body.append(el("p", null, p.summary));
   if (p.tech && p.tech.length) {
     const tags = el("ul", "tags");
@@ -63,6 +65,11 @@ PROJECTS.forEach((p) => {
     body.append(tags);
   }
   const links = el("div", "links");
+  if (p.page) {
+    const a = el("a", "primary", "Read the full write-up →");
+    a.href = p.page;
+    links.append(a);
+  }
   [["code", "Code"], ["live", "Live demo"]].forEach(([k, label]) => {
     if (p.links && p.links[k]) {
       const a = el("a", null, label + " →");
