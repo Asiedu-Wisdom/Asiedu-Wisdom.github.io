@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a href="#top" class="brand" id="brand"></a>
+    <nav><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">Hi, I'm</p>
+      <h1 id="name"></h1>
+      <p class="tagline" id="tagline"></p>
+      <div class="cta">
+        <a class="btn" href="#projects">See my projects</a>
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <p id="about-text"></p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <div class="contact-links" id="contact-links"></div>
+    </section>
+  </main>
+
+  <footer><p>© <span id="year"></span> <span id="footer-name"></span></p></footer>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
