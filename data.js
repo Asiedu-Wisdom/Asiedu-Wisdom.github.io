@@ -5,8 +5,8 @@
 
 const PROFILE = {
   name: "Wisdom Asiedu",
-  tagline: "Embedded hardware and software developer.",
-  about: "I'm Wisdom, an embedded hardware and software developer. I'm studying for an MSc in Electronic & Embedded Systems Engineering at JUNIA ISEN in Lille. I like projects that go from a block diagram to firmware to a working device on the bench, like my ESP32 solar energy monitoring system and a 3 A buck converter PCB, and I'm also building my Linux and Python skills. This page collects my projects as I go.",
+  tagline: "Embedded hardware and software engineer.",
+  about: "I'm Wisdom, an embedded hardware and software engineer. I'm studying for an MSc in Electronic Embedded Systems at JUNIA ISEN in Lille. I like projects that go from a block diagram to firmware to a working device on the bench, like my ESP32 solar energy monitoring system and a 3 A buck converter PCB, and I'm also building my Linux and Python skills. This page collects my projects as I go.",
   email: "awisdom648@gmail.com",
   github: "https://github.com/Asiedu-Wisdom",
   linkedin: "",                           // optional

@@ -6,7 +6,7 @@ const el = (tag, cls, text) => {
   return e;
 };
 
-document.title = `${PROFILE.name} · Portfolio`;
+document.title = `${PROFILE.name} · ${PROFILE.tagline.replace(/\.$/, "")}`;
 $("brand").textContent = PROFILE.name;
 $("name").textContent = PROFILE.name;
 $("tagline").textContent = PROFILE.tagline;
