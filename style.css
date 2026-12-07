@@ -69,9 +69,9 @@ code { background: #222733; padding: 1px 6px; border-radius: 4px; font-size: .9e
 .stats .num { display: block; font-size: 1.8rem; font-weight: 700; color: var(--accent); }
 .stats .lbl { font-size: .85rem; color: var(--muted); }
 .badge { font-size: .75rem; vertical-align: middle; padding: 4px 10px; border-radius: 999px; background: rgba(245,179,1,.15); color: var(--accent); margin-left: 8px; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-.gallery figure { margin: 0; }
-.gallery img { aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface); }
+.gallery { columns: 3 220px; column-gap: 16px; }
+.gallery figure { margin: 0 0 16px; break-inside: avoid; }
+.gallery img { background: var(--surface); }
 .muted { color: var(--muted) !important; }
 .links a.primary { color: #111; background: var(--accent); padding: 6px 14px; border-radius: 999px; }
 @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
