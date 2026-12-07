@@ -5,8 +5,8 @@
 
 const PROFILE = {
   name: "Wisdom Asiedu",
-  tagline: "Student developer learning Linux and Python by building things.",
-  about: "I'm Wisdom, a student developer currently learning Linux and Python. I enjoy working from the command line and turning small scripts into tools people can actually use. Most recently I built the main menu for a team project that controls WiFi and audio on Linux. This page collects my projects as I go.",
+  tagline: "Embedded hardware and software developer.",
+  about: "I'm Wisdom, an embedded hardware and software developer, currently sharpening my Linux and Python skills. I enjoy working from the command line and turning small scripts into tools people can actually use. Most recently I built the main menu for a team project that controls WiFi and audio on Linux. This page collects my projects as I go.",
   email: "awisdom648@gmail.com",
   github: "https://github.com/Asiedu-Wisdom",
   linkedin: "",                           // optional
